@@ -241,21 +241,16 @@ class OpenBuildingsGCSProcessor(TemplateMethodProcessor, GeospatialProcessorMixi
             # Create output directory
             self.gcs_config.output_dir.mkdir(parents=True, exist_ok=True)
             
-            # Initialize output file based on format
+            # Initialize output file based on format (GeoJSON/Shapefile are
+            # collected and written in one pass inside
+            # _download_and_filter_buildings -> _merge_temp_files_vector)
             if self.gcs_config.export_format == "csv":
                 self._initialize_csv_output()
-            else:
-                # For GeoJSON/Shapefile, collect all buildings then export
-                pass
-            
+
             # Download and filter buildings in parallel
             self.logger.info("Downloading and filtering buildings from GCS...")
             self._download_and_filter_buildings()
-            
-            # Finalize output based on format
-            if self.gcs_config.export_format != "csv":
-                self._finalize_vector_output()
-            
+
             # Generate success message
             result.message = (
                 f"Successfully extracted {self.buildings_extracted:,} buildings "
@@ -395,11 +390,6 @@ class OpenBuildingsGCSProcessor(TemplateMethodProcessor, GeospatialProcessorMixi
             self.logger.error(f"Failed to create vector output: {e}")
             self.logger.warning("Falling back to CSV format")
             self._merge_temp_files_csv(temp_files)
-
-    def _finalize_vector_output(self) -> None:
-        """Convert CSV to final vector format (GeoJSON or Shapefile)."""
-        # TODO: Implement final vector export
-        pass
 
     def _cleanup_custom_resources(self) -> Dict[str, Any]:
         """Cleanup GCS resources."""
