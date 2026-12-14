@@ -148,27 +148,35 @@ def main():
     # ------------------------------------------------------------------
     # 4. OLS: log(R98) ~ log(Pop)   [country-clustered SE]
     # ------------------------------------------------------------------
-    logging.info("OLS: log(R98) ~ log(Pop) (country-clustered SE) ...")
+    # cov_type="cluster" without use_t=True (statsmodels default, used
+    # throughout this project) reports a z-statistic against the
+    # asymptotic normal distribution, not a t-statistic against
+    # n_clusters - 1 df.
+    logging.info("OLS: log(R98) ~ log(Pop) (country-clustered SE, asymptotic normal) ...")
     res_r = smf.ols("log_R98 ~ log_pop", data=r98_df).fit(
         cov_type="cluster", cov_kwds={"groups": r98_df["country"]})
     alpha_hat = float(res_r.params["log_pop"])
     ci_r      = res_r.conf_int().loc["log_pop"]
     alpha_ci  = [float(ci_r[0]), float(ci_r[1])]
-    logging.info("  α̂ = %.4f  [%.4f, %.4f]  R²=%.3f  n=%d",
-                 alpha_hat, alpha_ci[0], alpha_ci[1],
+    alpha_z   = float(res_r.tvalues["log_pop"])
+    alpha_p   = float(res_r.pvalues["log_pop"])
+    logging.info("  α̂ = %.4f  [%.4f, %.4f]  z=%.3f p=%.3g  R²=%.3f  n=%d",
+                 alpha_hat, alpha_ci[0], alpha_ci[1], alpha_z, alpha_p,
                  res_r.rsquared, int(res_r.nobs))
 
     # ------------------------------------------------------------------
     # 5. OLS: log(Area=n_cells) ~ log(Pop)
     # ------------------------------------------------------------------
-    logging.info("OLS: log(n_cells) ~ log(Pop) (country-clustered SE) ...")
+    logging.info("OLS: log(n_cells) ~ log(Pop) (country-clustered SE, asymptotic normal) ...")
     res_a = smf.ols("log_n_cells ~ log_pop", data=r98_df).fit(
         cov_type="cluster", cov_kwds={"groups": r98_df["country"]})
     beta_hat = float(res_a.params["log_pop"])
     ci_a     = res_a.conf_int().loc["log_pop"]
     beta_ci  = [float(ci_a[0]), float(ci_a[1])]
-    logging.info("  β̂ = %.4f  [%.4f, %.4f]  R²=%.3f  n=%d",
-                 beta_hat, beta_ci[0], beta_ci[1],
+    beta_z   = float(res_a.tvalues["log_pop"])
+    beta_p   = float(res_a.pvalues["log_pop"])
+    logging.info("  β̂ = %.4f  [%.4f, %.4f]  z=%.3f p=%.3g  R²=%.3f  n=%d",
+                 beta_hat, beta_ci[0], beta_ci[1], beta_z, beta_p,
                  res_a.rsquared, int(res_a.nobs))
 
     # ------------------------------------------------------------------
@@ -215,8 +223,12 @@ def main():
     params = {
         "alpha_R98":             alpha_hat,
         "alpha_R98_ci":          alpha_ci,
+        "alpha_R98_zval":        alpha_z,
+        "alpha_R98_pval":        alpha_p,
         "beta_area":             beta_hat,
         "beta_area_ci":          beta_ci,
+        "beta_area_zval":        beta_z,
+        "beta_area_pval":        beta_p,
         "R98_percentiles_km":    pcts,
         "km_bins":               [float(b) for b in km_bins],
         "scl_bins":              [float(b) for b in scl_bins],
@@ -274,9 +286,9 @@ def main():
     print("="*60)
     print(f"  Cities analysed:  {int(res_r.nobs)}")
     print(f"  α̂ (R98 ~ Pop):   {alpha_hat:.4f}  95% CI [{alpha_ci[0]:.4f}, {alpha_ci[1]:.4f}]"
-          f"   R²={res_r.rsquared:.3f}")
+          f"   z={alpha_z:.3f} p={alpha_p:.3g}  R²={res_r.rsquared:.3f}")
     print(f"  β̂ (Area ~ Pop):  {beta_hat:.4f}  95% CI [{beta_ci[0]:.4f}, {beta_ci[1]:.4f}]"
-          f"   R²={res_a.rsquared:.3f}")
+          f"   z={beta_z:.3f} p={beta_p:.3g}  R²={res_a.rsquared:.3f}")
     print(f"\n  R98 distribution (km):")
     for k, v in pcts.items():
         print(f"    {k}: {v:.2f} km")

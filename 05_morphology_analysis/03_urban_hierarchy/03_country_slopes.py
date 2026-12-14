@@ -2,7 +2,8 @@
 03_country_slopes.py
 ====================
 Country-level OLS slopes for the four morphological group shares,
-H* (diversity) and r (assortativity) vs log(population).
+H17_star (17-type diversity) and r17 (17-type assortativity) vs
+log(population).
 
 Outputs
 -------
@@ -11,9 +12,10 @@ Four main figures (one per group share p1–p4):
     overlaid on the continental GAM curve + CI from Panel A.
 
 One summary figure:
-    Slope distribution across countries for all six outcomes (p1–p4, H*, r).
-    Each outcome = one column; countries = dots, coloured by macro-region.
-    Annotates "N/47 countries with positive slope" for H* and r.
+    Slope distribution across countries for all six outcomes
+    (p1–p4, H17_star, r17). Each outcome = one column; countries = dots,
+    coloured by macro-region. Annotates "N/47 countries with positive
+    slope" for H17_star and r17.
 
 outputs/tables/country_slopes.csv
     OLS slope, intercept, R², n, 95% CI and p-value (analytic, Student-t)
@@ -113,16 +115,16 @@ GROUP_NAMES = {
     "p2": "G2 (HSF) — Heterogeneous Sparse Fabric",
     "p3": "G3 (LVC) — Large-Volume Compact Fabric",
     "p4": "G4 (DSB) — Dense Small-Building Fabric",
-    "H_star": "Diversity H*",
-    "r":      "Assortativity r",
+    "H17_star": "Diversity H*",
+    "r17":      "Assortativity r",
 }
 GROUP_YLABELS = {
     "p1": "Group share",
     "p2": "Group share",
     "p3": "Group share",
     "p4": "Group share",
-    "H_star": "Normalised Shannon H*",
-    "r":      "Newman assortativity r",
+    "H17_star": "Normalised Shannon H*",
+    "r17":      "Newman assortativity r",
 }
 
 GAM_N_SPLINES = 6
@@ -134,8 +136,8 @@ MM = 1 / 25.4
 # ---------------------------------------------------------------------------
 def ols_slope(x: np.ndarray, y: np.ndarray):
     """
-    Return (slope, intercept, r2, n, ci_lo, ci_hi, pval) from per-country
-    OLS; nan if insufficient data.
+    Return (slope, intercept, r2, n, ci_lo, ci_hi, pval, se, tval, df) from
+    per-country OLS; nan if insufficient data.
 
     CI uses the analytic OLS standard error (Student-t, n-2 df) — plain,
     unclustered, which is the right choice HERE specifically because each
@@ -147,12 +149,16 @@ def ols_slope(x: np.ndarray, y: np.ndarray):
     mask = np.isfinite(x) & np.isfinite(y)
     n = mask.sum()
     if n < 5:
-        return np.nan, np.nan, np.nan, int(n), np.nan, np.nan, np.nan
+        return (np.nan, np.nan, np.nan, int(n), np.nan, np.nan, np.nan,
+                np.nan, np.nan, np.nan)
     res = stats.linregress(x[mask], y[mask])
-    t_crit = stats.t.ppf(0.975, df=n - 2)
+    df  = n - 2
+    t_crit = stats.t.ppf(0.975, df=df)
     ci_lo  = res.slope - t_crit * res.stderr
     ci_hi  = res.slope + t_crit * res.stderr
-    return res.slope, res.intercept, res.rvalue ** 2, int(n), ci_lo, ci_hi, res.pvalue
+    tval   = res.slope / res.stderr
+    return (res.slope, res.intercept, res.rvalue ** 2, int(n), ci_lo, ci_hi,
+            res.pvalue, res.stderr, tval, int(df))
 
 
 def fit_continental_gam(df: pd.DataFrame, y_col: str, x_grid: np.ndarray):
@@ -222,7 +228,7 @@ def plot_group_country_lines(
     ax.plot(x_grid, y_hat, color="black", lw=2.0, zorder=5, label="Africa (GAM)")
 
     # --- Zero line for reference ---
-    if y_col in ("r",):
+    if y_col in ("r17",):
         ax.axhline(0, color="gray", lw=0.6, ls=":", zorder=1)
 
     # --- Region legend ---
@@ -261,7 +267,7 @@ def plot_group_country_lines(
 # Summary: slope distribution across countries (dot plot, 6 columns)
 # ---------------------------------------------------------------------------
 def plot_slope_summary(slopes_df: pd.DataFrame, min_cities: int, out_prefix: str):
-    outcomes  = ["p1", "p2", "p3", "p4", "H_star", "r"]
+    outcomes  = ["p1", "p2", "p3", "p4", "H17_star", "r17"]
     n_out     = len(outcomes)
 
     fig, axes = plt.subplots(1, n_out, figsize=(180 * MM, 90 * MM),
@@ -330,18 +336,18 @@ def main(min_cities: int = 10):
     logging.info("Loading city metrics ...")
     df = pd.read_parquet(METRICS)
     df = df.dropna(subset=["log_pop", "community", "p1", "p2", "p3", "p4",
-                           "H_star"]).copy()
+                           "H17_star"]).copy()
     df["community"] = df["community"].astype(int)
     logging.info("  %d cities.", len(df))
 
-    outcomes = ["p1", "p2", "p3", "p4", "H_star", "r"]
+    outcomes = ["p1", "p2", "p3", "p4", "H17_star", "r17"]
 
     # --- Compute per-country OLS slopes ---
     logging.info("Computing country OLS slopes ...")
     records = []
     for country, grp in df.groupby("country"):
         for y_col in outcomes:
-            sl, ic, r2, n, ci_lo, ci_hi, pval = ols_slope(
+            sl, ic, r2, n, ci_lo, ci_hi, pval, se, tval, tdf = ols_slope(
                 grp["log_pop"].values, grp[y_col].values
             )
             records.append({
@@ -354,6 +360,9 @@ def main(min_cities: int = 10):
                 "ci_lo":     ci_lo,
                 "ci_hi":     ci_hi,
                 "pval":      pval,
+                "se":        se,
+                "tval":      tval,
+                "df":        tdf,
                 "region":    MACRO_REGION.get(country, "Unknown"),
             })
 

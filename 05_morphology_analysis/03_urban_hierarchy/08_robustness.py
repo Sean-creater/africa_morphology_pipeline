@@ -4,7 +4,9 @@
 Robustness checks for the city-size scaling regressions (06_scaling_regression.py).
 
 Seven specifications per outcome (six for r17 — see Rarefied, below), all
-standardised OLS with country-clustered SE:
+standardised OLS with country-clustered SE (asymptotic normal reference —
+statsmodels default for cov_type="cluster"; z-statistic, not a
+t-distribution):
 
   Main          : Y_z ~ X_z
   Community FE  : Y_z ~ X_z + C(community)
@@ -150,6 +152,8 @@ OUTCOME_LABELS = {
 # OLS helper
 # ---------------------------------------------------------------------------
 def run_ols(df, formula, cluster_var="country"):
+    """OLS with country-clustered SE (statsmodels default: asymptotic
+    normal reference, not a t-distribution)."""
     return smf.ols(formula, data=df).fit(
         cov_type="cluster",
         cov_kwds={"groups": df[cluster_var]},
@@ -157,11 +161,15 @@ def run_ols(df, formula, cluster_var="country"):
 
 
 def extract_coef(result, param="X_z"):
+    """z-statistic against the asymptotic normal distribution (statsmodels
+    default for cov_type="cluster" without use_t=True) — no degrees of
+    freedom reported."""
     ci = result.conf_int().loc[param]
     return dict(
         beta   = result.params[param],
         ci_lo  = ci[0],
         ci_hi  = ci[1],
+        zval   = result.tvalues[param],
         pval   = result.pvalues[param],
         r2     = result.rsquared,
         n      = int(result.nobs),
@@ -377,7 +385,7 @@ def main():
     logging.info("Saved: %s", out_csv)
 
     print("\n=== Robustness results ===")
-    print(rob_df[["outcome", "spec", "beta", "ci_lo", "ci_hi", "pval", "r2", "n"]]
+    print(rob_df[["outcome", "spec", "beta", "ci_lo", "ci_hi", "zval", "pval", "r2", "n"]]
           .to_string(index=False, float_format="{:.4f}".format))
 
     logging.info("Plotting robustness coefficient figure ...")

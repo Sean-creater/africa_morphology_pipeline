@@ -4,10 +4,12 @@
 Continent-wide standardized OLS scaling regressions for H17*, r17, and
 r17_z (permutation-null z-score).
 
-Three models per outcome:
-  M1 (raw)      : Y_z ~ X_z                          (OLS, country-clustered SE)
-  M2 (adjusted) : Y_z ~ X_z + community_FE           (OLS, country-clustered SE)
-  M3 (size-ctrl): Y_z ~ X_z + log(size)              (OLS, country-clustered SE)
+Three models per outcome (OLS, country-clustered SE, asymptotic normal
+reference — statsmodels default for cov_type="cluster"; z-statistic and
+two-sided P from the normal CDF, not a t-distribution):
+  M1 (raw)      : Y_z ~ X_z
+  M2 (adjusted) : Y_z ~ X_z + community_FE
+  M3 (size-ctrl): Y_z ~ X_z + log(size)
                   size = n_cells for H17_star, n_edges for r17/r17_z —
                   H17_star is mechanically bounded by n_cells (a city with
                   n_cells < 17 cannot show all 17 types, so its ceiling is
@@ -127,7 +129,8 @@ OUTCOME_COLORS = {
 # OLS with country-clustered SE
 # ---------------------------------------------------------------------------
 def run_ols(df, formula, cluster_var="country"):
-    """Fit OLS and return country-clustered SE results."""
+    """Fit OLS with country-clustered SE (statsmodels default: asymptotic
+    normal reference, not a t-distribution)."""
     model = smf.ols(formula, data=df).fit(
         cov_type="cluster",
         cov_kwds={"groups": df[cluster_var]},
@@ -136,15 +139,23 @@ def run_ols(df, formula, cluster_var="country"):
 
 
 def extract_coef(result, param="X_z"):
-    """Extract β, 95% CI, R², p-value for a named parameter."""
+    """Extract β, 95% CI, z-statistic, R², p-value for a named parameter.
+
+    cov_type="cluster" without use_t=True (the statsmodels default used
+    throughout this project) reports a z-statistic against the asymptotic
+    normal distribution, not a t-statistic against n_clusters - 1 df — so
+    no degrees of freedom is reported here.
+    """
     beta   = result.params[param]
     ci_lo  = result.conf_int().loc[param, 0]
     ci_hi  = result.conf_int().loc[param, 1]
+    zval   = result.tvalues[param]
     pval   = result.pvalues[param]
     r2     = result.rsquared
     r2_adj = result.rsquared_adj
     n      = int(result.nobs)
     return dict(beta=beta, ci_lo=ci_lo, ci_hi=ci_hi,
+                zval=zval,
                 pval=pval, r2=r2, r2_adj=r2_adj, n=n)
 
 
@@ -173,8 +184,8 @@ def run_regressions(df):
         c1.update(outcome=outcome, model="M1_raw",
                   sd_x=sd_x, sd_y=sd_y, n_countries=n_countries)
         records.append(c1)
-        logging.info("    M1 raw:      β=%.4f [%.4f, %.4f]  R²=%.3f  p=%.2e",
-                     c1["beta"], c1["ci_lo"], c1["ci_hi"], c1["r2"], c1["pval"])
+        logging.info("    M1 raw:      β=%.4f [%.4f, %.4f]  z=%.3f  R²=%.3f  p=%.2e",
+                     c1["beta"], c1["ci_lo"], c1["ci_hi"], c1["zval"], c1["r2"], c1["pval"])
 
         # M2: community fixed effects
         m2 = run_ols(df_sub, "Y_z ~ X_z + C(community)")
@@ -182,8 +193,8 @@ def run_regressions(df):
         c2.update(outcome=outcome, model="M2_community_FE",
                   sd_x=sd_x, sd_y=sd_y, n_countries=n_countries)
         records.append(c2)
-        logging.info("    M2 comm FE:  β=%.4f [%.4f, %.4f]  R²=%.3f  p=%.2e",
-                     c2["beta"], c2["ci_lo"], c2["ci_hi"], c2["r2"], c2["pval"])
+        logging.info("    M2 comm FE:  β=%.4f [%.4f, %.4f]  z=%.3f  R²=%.3f  p=%.2e",
+                     c2["beta"], c2["ci_lo"], c2["ci_hi"], c2["zval"], c2["r2"], c2["pval"])
 
         # M3: control for the outcome's own mechanical "sample size"
         # (n_cells for H17_star, n_edges for r17) — see module docstring.
@@ -195,8 +206,8 @@ def run_regressions(df):
         c3.update(outcome=outcome, model=f"M3_log_{size_col}",
                   sd_x=sd_x, sd_y=sd_y, n_countries=df_sub3["country"].nunique())
         records.append(c3)
-        logging.info("    M3 +log(%s): β=%.4f [%.4f, %.4f]  R²=%.3f  p=%.2e",
-                     size_col, c3["beta"], c3["ci_lo"], c3["ci_hi"], c3["r2"], c3["pval"])
+        logging.info("    M3 +log(%s): β=%.4f [%.4f, %.4f]  z=%.3f  R²=%.3f  p=%.2e",
+                     size_col, c3["beta"], c3["ci_lo"], c3["ci_hi"], c3["zval"], c3["r2"], c3["pval"])
 
     return pd.DataFrame(records)
 
@@ -289,7 +300,7 @@ def main():
     # Pretty print
     print("\n=== Scaling regression results ===")
     display_cols = ["outcome", "model", "beta", "ci_lo", "ci_hi",
-                    "pval", "r2", "r2_adj", "n", "n_countries"]
+                    "zval", "pval", "r2", "r2_adj", "n", "n_countries"]
     print(coef_df[display_cols].to_string(index=False, float_format="{:.4f}".format))
 
     logging.info("Plotting coefficient figure ...")

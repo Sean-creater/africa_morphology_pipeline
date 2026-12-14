@@ -165,7 +165,8 @@ def loess_ci(df_sub, y_col, x_grid, n_boots, n_workers, frac, cache_key=None):
 # OLS regression line + 95% confidence band
 # ---------------------------------------------------------------------------
 def ols_line(df_sub, y_col, x_grid):
-    """Return (y_hat, ci_lo, ci_hi) from OLS on the x_grid, country-clustered SE."""
+    """Return (y_hat, ci_lo, ci_hi) from OLS on the x_grid, country-clustered SE
+    (statsmodels default: asymptotic normal reference, not a t-distribution)."""
     df_fit = df_sub[["log_pop", y_col, "country", "community"]].dropna().copy()
     # M1 raw
     m1 = smf.ols(f"{y_col} ~ log_pop", data=df_fit).fit(
@@ -202,14 +203,21 @@ def ols_line(df_sub, y_col, x_grid):
     mz_fe = smf.ols("Y_z ~ X_z + C(community)", data=df_fit).fit(
         cov_type="cluster", cov_kwds={"groups": df_fit["country"]}
     )
+    # z-statistic against the asymptotic normal distribution (statsmodels
+    # default for cov_type="cluster" without use_t=True) — no degrees of
+    # freedom reported.
     stats = dict(
         beta_raw   = mz.params["X_z"],
         ci_lo_raw  = mz.conf_int().loc["X_z", 0],
         ci_hi_raw  = mz.conf_int().loc["X_z", 1],
+        zval_raw   = mz.tvalues["X_z"],
+        pval_raw   = mz.pvalues["X_z"],
         r2_raw     = mz.rsquared,
         beta_fe    = mz_fe.params["X_z"],
         ci_lo_fe   = mz_fe.conf_int().loc["X_z", 0],
         ci_hi_fe   = mz_fe.conf_int().loc["X_z", 1],
+        zval_fe    = mz_fe.tvalues["X_z"],
+        pval_fe    = mz_fe.pvalues["X_z"],
         r2_fe      = mz_fe.rsquared,
     )
     return y_line, ci_lo, ci_hi, stats

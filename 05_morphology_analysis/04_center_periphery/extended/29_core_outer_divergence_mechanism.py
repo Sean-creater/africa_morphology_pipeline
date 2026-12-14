@@ -52,7 +52,8 @@ Method
   core differentiation declines while peripheral differentiation does
   not"): separate WEIGHTED LEAST SQUARES V_z,c ~ log_pop + C(country) for
   z in {core, outer} (weights=reliability_weight), country-clustered SE
-  (cov_type="cluster"), matching this project's standard
+  (cov_type="cluster"), asymptotic normal reference (statsmodels default;
+  z-statistic, not a t-distribution), matching this project's standard
   country-clustered-inference convention (e.g. 16_scale_trajectory_
   interaction.py).
 
@@ -62,7 +63,8 @@ Output
       log_pop_grid | pop_grid | V_E_core_smooth | V_E_core_lo | V_E_core_hi
       | V_E_outer_smooth | V_E_outer_lo | V_E_outer_hi
   outputs/tables/core_outer_divergence_regression.csv
-      zone | n_cities | n_countries | beta_log_pop | beta_lo | beta_hi | p_value
+      zone | n_cities | n_countries | beta_log_pop | beta_lo | beta_hi
+      | z_value | p_value
   outputs/figures/core_outer_divergence_mechanism.svg/.png
 
 Usage
@@ -189,18 +191,23 @@ def main():
     sub = df[df["pop"] >= REGRESSION_POP_MIN].copy()
     reg_rows = []
     for zone, col in [("core", "V_E_core"), ("outer", "V_E_outer")]:
+        # cov_type="cluster" without use_t=True (statsmodels default) reports
+        # a z-statistic against the asymptotic normal distribution, not a
+        # t-statistic against n_clusters - 1 df.
         model = smf.wls(f"{col} ~ log_pop + C(country)", data=sub,
                         weights=sub["reliability_weight"]).fit(
             cov_type="cluster", cov_kwds={"groups": sub["country"]})
         beta = model.params["log_pop"]
         ci = model.conf_int().loc["log_pop"]
+        zval = model.tvalues["log_pop"]
         p = model.pvalues["log_pop"]
         reg_rows.append({
             "zone": zone, "n_cities": len(sub), "n_countries": sub["country"].nunique(),
-            "beta_log_pop": beta, "beta_lo": ci[0], "beta_hi": ci[1], "p_value": p,
+            "beta_log_pop": beta, "beta_lo": ci[0], "beta_hi": ci[1],
+            "z_value": zval, "p_value": p,
         })
-        log.info("  %s: beta=%.4f  95%% CI=[%.4f, %.4f]  p=%.4g",
-                zone, beta, ci[0], ci[1], p)
+        log.info("  %s: beta=%.4f  95%% CI=[%.4f, %.4f]  z=%.3f  p=%.4g",
+                zone, beta, ci[0], ci[1], zval, p)
     reg_df = pd.DataFrame(reg_rows)
     reg_df.to_csv(OUT_TABLES / "core_outer_divergence_regression.csv", index=False, float_format="%.6f")
     log.info("Saved: core_outer_divergence_regression.csv")
