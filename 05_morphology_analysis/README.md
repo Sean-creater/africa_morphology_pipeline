@@ -43,6 +43,11 @@ conda env create -f environment.yml
 conda activate africa_morphology_analysis
 ```
 
+Several dependencies (geopandas, rasterio, pyproj) rely on GDAL/GEOS/PROJ
+system libraries, so the conda-forge environment above is recommended.
+A pip-only install is possible via `requirements.txt` if your platform
+has prebuilt wheels for those packages.
+
 Some steps additionally require a Google Earth Engine project, for the
 satellite-imagery rendering in `01_typology_construction/k_selection/`
 (see `../03_morphology_imagery/`, which this step also depends on).

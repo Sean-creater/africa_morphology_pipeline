@@ -14,8 +14,8 @@ types.
 - [`cluster_interpretation/`](cluster_interpretation/) — which
   morphometric indicators distinguish the 17 types, and each type's
   profile relative to the continent-wide average.
-- [`embedding_visualization/`](embedding_visualization/) — 2D projections
-  (t-SNE, UMAP) of the embedding space, coloured by cluster and by
+- [`embedding_visualization/`](embedding_visualization/) — 2D t-SNE
+  projections of the embedding space, coloured by cluster and by
   individual features.
 
 ## Pipeline order

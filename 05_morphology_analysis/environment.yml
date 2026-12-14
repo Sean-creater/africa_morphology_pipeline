@@ -3,29 +3,29 @@ channels:
   - conda-forge
 dependencies:
   - python=3.10
-  - numpy
-  - pandas
-  - scipy
-  - scikit-learn
-  - statsmodels
-  - pygam
-  - geopandas
-  - shapely
-  - pyproj
-  - libpysal
-  - networkx
-  - matplotlib
-  - pyarrow
-  - openpyxl
-  - opentsne
-  - pillow
-  - rasterio
+  - numpy>=2.2
+  - pandas>=2.3
+  - scipy>=1.15
+  - scikit-learn>=1.7
+  - statsmodels>=0.14
+  - pygam>=0.12
+  - geopandas>=1.1
+  - shapely>=2.1
+  - pyproj>=3.6
+  - libpysal>=4.13
+  - networkx>=3.4
+  - matplotlib>=3.10
+  - pyarrow>=22.0
+  - openpyxl>=3.1
+  - opentsne>=1.0
+  - pillow>=11.3
+  - rasterio>=1.4
   - pip
   - pip:
-      - python-igraph
-      - leidenalg
-      - earthengine-api
-      - requests
-      - google-auth
-      - google-auth-oauthlib
-      - google-api-python-client
+      - python-igraph>=1.0
+      - leidenalg>=0.12
+      - earthengine-api>=1.6
+      - requests>=2.32
+      - google-auth>=2.42
+      - google-auth-oauthlib>=1.2
+      - google-api-python-client>=2.185
