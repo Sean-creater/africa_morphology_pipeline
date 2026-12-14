@@ -70,6 +70,7 @@ Usage
     python 29_core_outer_divergence_mechanism.py
 """
 
+import os
 import logging
 from pathlib import Path
 

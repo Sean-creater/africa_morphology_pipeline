@@ -3,6 +3,7 @@
 ====================================
 Core proposition: urban scale REVERSES the core-periphery geography of
 BETWEEN-city morphological diversity. Small cities' cores differ more
+import os
 from each other across cities than their peripheries do; large cities'
 cores converge toward a common form across cities while their
 peripheries diverge. This is a claim about CROSS-CITY similarity at a

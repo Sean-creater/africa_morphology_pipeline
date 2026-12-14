@@ -72,6 +72,7 @@ Usage
     python 33_tier_coverage_divergence.py
 """
 
+import os
 import json
 import logging
 from pathlib import Path

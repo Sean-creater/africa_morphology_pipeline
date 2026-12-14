@@ -70,7 +70,10 @@ save it.
 Override any other individual path with the corresponding environment
 variable instead of editing the scripts: `AFRICA_CLEANED_CSV_ROOT`,
 `AFRICA_SHP_CLEANED_ROOT`, `AFRICA_MORPHOLOGY_METRICS_DATA_ROOT`,
-`AFRICA_MORPHOLOGY_IMAGERY_ROOT`, `AFRICA_BOUNDARY_SHP`.
+`AFRICA_MORPHOLOGY_IMAGERY_ROOT`, `AFRICA_BOUNDARY_SHP`,
+`AFRICA_FONT_DIR` (an Arial-compatible font directory for the figure
+scripts; not bundled for licensing reasons — falls back to the default
+sans-serif font with a warning if unset).
 
 See the manuscript's Methods and Supplementary Information for the full
 analysis and construction details.

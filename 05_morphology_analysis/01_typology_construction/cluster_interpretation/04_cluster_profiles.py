@@ -40,6 +40,7 @@ Usage
             capped at 40 for readability).
 """
 
+import os
 import argparse
 import hashlib
 import json

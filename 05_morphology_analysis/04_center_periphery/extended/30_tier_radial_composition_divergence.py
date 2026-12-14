@@ -22,6 +22,7 @@ where p_a(q) is tier a's city-weighted mean 17-type share vector at
 radial bin q (already computed, city-weighted, by
 20_trajectory_by_africapolis_tier.py's _compute_city_shares /
 _aggregate_shares -- reused directly here via import, not recomputed
+import os
 from scratch). Three pairwise comparisons: Small-Intermediate,
 Intermediate-Large, Small-Large.
 

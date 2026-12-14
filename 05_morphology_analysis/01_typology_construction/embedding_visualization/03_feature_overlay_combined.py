@@ -25,6 +25,7 @@ Note: run 01_tsne.py first to generate outputs/tsne_coords.parquet.
 Paths are defined in config.py.
 """
 
+import os
 import logging
 from pathlib import Path
 

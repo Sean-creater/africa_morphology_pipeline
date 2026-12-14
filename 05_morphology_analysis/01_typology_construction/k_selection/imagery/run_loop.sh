@@ -1,10 +1,12 @@
 #!/bin/bash
+ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 PYTHON=python3
 SCRIPT=$ROOT/imagery/generate_images.py
 LOG=$ROOT/logs/generate_images.log
 TARGET=1160
 RESTART_INTERVAL=600  # restart every 10 minutes
 
+mkdir -p "$ROOT/logs"
 cd "$ROOT"
 
 while true; do

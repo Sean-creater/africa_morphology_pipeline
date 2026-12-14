@@ -38,6 +38,7 @@ Usage
     python 25_trajectory_by_tier_combined.py
 """
 
+import os
 import json
 import logging
 from pathlib import Path

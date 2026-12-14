@@ -19,6 +19,7 @@ Usage
     python 04_group_scatter.py
 """
 
+import os
 import logging
 from pathlib import Path
 

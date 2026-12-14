@@ -40,6 +40,7 @@ Usage
     python 17_figure_main_embedding.py
 """
 
+import os
 import logging
 from pathlib import Path
 

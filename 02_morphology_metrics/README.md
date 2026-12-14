@@ -128,4 +128,5 @@ and reference output for one small city. See `data/example/README.md`.
 No license file was found in the source project this pipeline was derived
 from. Until a license is chosen, all rights are reserved by default; add a
 `LICENSE` file before distributing this code publicly. `geoworkflow/` is
-the one exception: it carries its own MIT license (Copyright 2025 see `geoworkflow/LICENSE`).
+the one exception: it carries its own MIT license (see
+`geoworkflow/LICENSE`).

@@ -40,6 +40,7 @@ Usage
     python 05_community_profiles.py
 """
 
+import os
 import logging
 from pathlib import Path
 

@@ -94,6 +94,7 @@ Usage
     python 34_fig_s10_sensitivity.py
 """
 
+import os
 import json
 import logging
 from pathlib import Path

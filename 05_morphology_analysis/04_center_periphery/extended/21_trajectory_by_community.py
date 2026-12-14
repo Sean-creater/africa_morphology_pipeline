@@ -98,6 +98,7 @@ Usage
     python 21_trajectory_by_community.py
 """
 
+import os
 import json
 import logging
 from pathlib import Path
