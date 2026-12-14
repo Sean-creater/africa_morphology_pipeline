@@ -40,3 +40,12 @@ must be downloaded from `04_morphology_embedding/`'s release assets.
 
 See the manuscript's Methods and Supplementary Information for the
 full analysis and construction details.
+
+## License
+
+The original code in this repository is released under the [MIT
+License](LICENSE). This does not extend to research data, pre-trained
+model weights, or vendored third-party code, which retain their own
+terms — see the [LICENSE](LICENSE) file for the specific exceptions
+(`02_morphology_metrics/geoworkflow/`, MIT; `04_morphology_embedding/backbone/dinov3/`,
+Meta's DINOv3 License).

@@ -29,7 +29,7 @@ Usage
 -----
     python 03_country_slopes.py [--min_cities N]
 
-    --min_cities   Minimum number of cities to include a country (default: 10)
+    --min_cities   Minimum number of cities to include a country (default: 5)
 """
 
 import argparse
@@ -332,7 +332,7 @@ def plot_slope_summary(slopes_df: pd.DataFrame, min_cities: int, out_prefix: str
 # ---------------------------------------------------------------------------
 # Main
 # ---------------------------------------------------------------------------
-def main(min_cities: int = 10):
+def main(min_cities: int = 5):
     logging.info("Loading city metrics ...")
     df = pd.read_parquet(METRICS)
     df = df.dropna(subset=["log_pop", "community", "p1", "p2", "p3", "p4",
@@ -401,8 +401,8 @@ if __name__ == "__main__":
         description="Country-level hierarchy slopes for morphological groups."
     )
     parser.add_argument(
-        "--min_cities", type=int, default=10,
-        help="Minimum city count to include a country (default: 10).",
+        "--min_cities", type=int, default=5,
+        help="Minimum city count to include a country (default: 5).",
     )
     args = parser.parse_args()
     main(min_cities=args.min_cities)

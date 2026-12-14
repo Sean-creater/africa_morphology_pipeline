@@ -26,6 +26,17 @@ requirements.txt / environment.yml
 pyproject.toml
 ```
 
+## System requirements
+
+- **Tested on:** Ubuntu 24.04 LTS (kernel 6.8), x86_64.
+- **Python:** 3.10+ (see `environment.yml`); verified against Python
+  3.10.19 with `geopandas==1.1.1`, `rasterio==1.4.3`, `fiona==1.10.1`,
+  `shapely==2.1.1`, `numpy==2.2.5`, `tqdm==4.67.1`, `exactextract==0.3.0`.
+- **Hardware:** CPU-only, no GPU required. Memory and disk scale with
+  raster extent (country-wide rasters, clipped per-country in the
+  preprocessing step); no fixed minimum beyond what geopandas/rasterio
+  need to hold one country's clipped rasters and output grid in memory.
+
 ## Installation
 
 ```bash
@@ -34,6 +45,11 @@ conda activate africa_hex_grid_workflow
 # or: pip install -r requirements.txt
 pip install -e .   # optional, for the `africa-hex-grid` console entry point
 ```
+
+**Estimated install time:** 5–15 minutes on a typical desktop with a
+broadband connection (dominated by conda/mamba dependency resolution and
+the GDAL/GEOS/PROJ system libraries); not separately timed on a clean
+machine, so treat this as an estimate rather than a benchmark.
 
 ## Data sources
 
@@ -101,10 +117,19 @@ Outputs land under `{data-dir}/03_country_grids/{Country}/{City}/`:
 - `{name}_grid_250m_hex_enriched.{shp,csv,geojson}` — the per-hexagon grid.
 - `{name}_grid_boundary.geojson` — the dissolved outline of all hexagons.
 
-### Reproducing an example city
+### Demo
 
 `data/example/` contains a small synthetic (fabricated, clearly labeled)
-grid illustrating the output schema — see `data/example/README.md`.
+grid illustrating the output schema — see `data/example/README.md`. To
+regenerate it:
+
+```bash
+python data/example/generate_toy_example.py
+```
+
+**Expected output:** 38 synthetic hexagons written to `data/example/`, in
+the same `.shp`/`.csv`/`.geojson` formats as a real pipeline run.
+**Run time:** ~9 seconds on a standard desktop (measured).
 
 ## Output schema
 
@@ -144,6 +169,6 @@ If you use this workflow, please also cite the underlying data sources:
 
 ## License
 
-No license file was found in the source project this workflow was derived
-from. Until a license is chosen, all rights are reserved by default; add a
-`LICENSE` file before distributing this code publicly.
+Released under the [MIT License](../LICENSE) (see the repository root).
+This does not extend to research data, which is described separately
+below.

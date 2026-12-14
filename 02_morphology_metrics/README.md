@@ -41,6 +41,18 @@ shapefile per city.
 The orchestrator (`pipeline.py`) drives stages 1-7 per city, with
 checkpointing and coverage-gap tracking across large batch runs.
 
+## System requirements
+
+- **Tested on:** Ubuntu 24.04 LTS (kernel 6.8), x86_64.
+- **Python:** 3.10+ (see `environment.yml`); verified against Python
+  3.10.19 with `geopandas==1.1.1`, `momepy==0.9.1`, `networkx==3.4.2`,
+  `shapely==2.1.1`, `fiona==1.10.1`, `pyproj==3.6.1`, `rasterio==1.4.3`,
+  `pandas==2.3.3`, `numpy==2.2.5`, `scipy==1.15.3`, `libpysal==4.13.0`,
+  `pyogrio==0.10.0`, `pyrosm==0.6.2`, `python-igraph==1.0.0`.
+- **Hardware:** CPU-only, no GPU required. Memory scales with city size
+  (building/road density); the bundled Ndioum demo (below) runs
+  comfortably on 4 GB RAM.
+
 ## Installation
 
 ```bash
@@ -52,6 +64,11 @@ pip install -e geoworkflow/  # the extraction backend
 ```
 
 Python 3.10+ is required. `python-igraph` is optional but recommended.
+
+**Estimated install time:** 5–15 minutes on a typical desktop with a
+broadband connection (dominated by conda/mamba dependency resolution and
+the GDAL/GEOS/PROJ system libraries); not separately timed on a clean
+machine, so treat this as an estimate rather than a benchmark.
 
 ### The `geoworkflow` package
 
@@ -118,15 +135,28 @@ data/
 No bulk data is bundled. A full pipeline run reads/writes a large working
 cache under `data/{Country}/{City}/` that is not part of this repository.
 
-## Example output
+## Demo
 
 `data/example/Ndioum_Senegal/` contains a real (not synthetic) input bundle
-and reference output for one small city. See `data/example/README.md`.
+and reference output for one small city (33 grid cells). See
+`data/example/README.md` for attribution of the bundled third-party data.
+
+```bash
+python -m examples.reproduce_ndioum --output-dir /path/to/output
+```
+
+**Expected output:** a 172-column attribute table (CSV + Shapefile) for
+Ndioum's 33 grid cells, matching the bundled reference output
+(`data/example/Ndioum_Senegal/Ndioum_grid_250m_hex_enriched_metrics_v15.csv`)
+cell-for-cell; the script verifies this itself and writes a
+`verification.json` confirming grid-ID alignment and column-count match.
+**Run time:** ~1 minute on a standard desktop (measured; entirely
+offline, no network access or upstream data download required).
 
 ## License
 
-No license file was found in the source project this pipeline was derived
-from. Until a license is chosen, all rights are reserved by default; add a
-`LICENSE` file before distributing this code publicly. `geoworkflow/` is
-the one exception: it carries its own MIT license (see
-`geoworkflow/LICENSE`).
+Released under the [MIT License](../LICENSE) (see the repository root).
+This does not extend to research data. `geoworkflow/` is vendored
+third-party code with its own, separately-licensed MIT terms (see
+`geoworkflow/LICENSE`) — functionally the same license, but under its
+own copyright notice.

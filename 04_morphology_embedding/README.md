@@ -16,6 +16,19 @@ computed for every grid cell on the continent.
 This teacher-student design was selected via an ablation comparing six
 approaches to producing the embedding — see [Ablation](#ablation).
 
+## System requirements
+
+- **Tested on:** Ubuntu 24.04 LTS (kernel 6.8), x86_64.
+- **Python:** 3.10+ (see `environment.yml`); verified against Python
+  3.10.19 with `torch==2.5.1`, `torchvision==0.20.1`, `numpy==1.26.4`,
+  `pandas==3.0.0`, `scipy==1.16.3`, `scikit-learn==1.8.0`,
+  `pillow==12.1.0`.
+- **Hardware:** A CUDA-capable GPU is required for the image-based
+  teacher stages (`m3_frozen_vit`, `m4_finetuned_vit`); the
+  indicator-based student stages and `eval_all_methods.py` (below) run
+  on CPU. No specific GPU model is required; this project's own training
+  runs do not depend on a particular CUDA compute capability.
+
 ## Installation
 
 ```bash
@@ -23,6 +36,11 @@ conda env create -f environment.yml
 conda activate africa_morphology_embedding
 # or: pip install -r requirements.txt
 ```
+
+**Estimated install time:** 5–15 minutes on a typical desktop with a
+broadband connection (dominated by conda/mamba dependency resolution
+and the PyTorch/CUDA package download); not separately timed on a clean
+machine, so treat this as an estimate rather than a benchmark.
 
 PyTorch with CUDA is required for the image-based stages.
 
@@ -79,6 +97,19 @@ reproduced by `eval_all_methods.py`. See the manuscript's Methods and
 Supplementary Information for each method's design and the evaluation
 metrics used.
 
+## Demo
+
+```bash
+python eval_all_methods.py
+```
+
+Runs entirely offline on the bundled evaluation data (`data/reference/`,
+`data/features/`) — no GPU or network access required. **Expected
+output:** the M1-M6 ranking table printed to the console and written to
+`outputs/eval_results/final_ranking.csv`, matching the bundled
+`data/reference/final_ranking.csv` byte-for-byte (verified). **Run
+time:** under a minute on a standard desktop (measured; CPU-only).
+
 ## Usage
 
 ```bash
@@ -121,9 +152,12 @@ produces the indicator inputs used throughout.
 
 ## License
 
-No license file was found in the source project this repository was derived
-from. Until a license is chosen, all rights are reserved by default; add a
-`LICENSE` file before distributing this code publicly. The vendored
-`backbone/dinov3/` dependency is the one exception: it carries Meta's own
-DINOv3 license (see `backbone/dinov3/LICENSE.md`), and its pretrained
-weights (not bundled) are subject to the same license's terms.
+Released under the [MIT License](../LICENSE) (see the repository root).
+This does not extend to research data, model checkpoints, or the
+vendored `backbone/dinov3/` dependency, which carries Meta's own,
+separate DINOv3 license (see `backbone/dinov3/LICENSE.md`) — a
+non-MIT license with its own attribution and use conditions. Its
+pretrained weights (not bundled with this repository) are subject to
+the same license's terms. The `.pth` checkpoints bundled under
+`outputs/` are this project's own trained models (student/projection
+heads), not DINOv3 weights, and fall under the MIT terms above.

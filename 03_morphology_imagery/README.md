@@ -38,6 +38,18 @@ See the manuscript's Methods and Supplementary Information for the
 sampling and rendering methodology, including the stratification
 dimensions, quotas, and rendering design choices.
 
+## System requirements
+
+- **Tested on:** Ubuntu 24.04 LTS (kernel 6.8), x86_64.
+- **Python:** 3.10+ (see `environment.yml`); verified against Python
+  3.10.19 with `geopandas==1.1.1`, `pandas==2.3.3`, `numpy==2.2.5`,
+  `matplotlib==3.10.6`, `pillow==11.3.0`, `rasterio==1.4.3`,
+  `earthengine-api==1.6.14`.
+- **Hardware:** CPU-only, no GPU required. A Google Earth Engine project
+  and network access are required for `satellite_download.py` and
+  `render.py` (the imagery-acquisition stages); sampling and the
+  annotation-pair pipeline run offline once images exist.
+
 ## Installation
 
 ```bash
@@ -47,9 +59,19 @@ conda activate africa_morphology_imagery
 pip install -e .
 ```
 
+**Estimated install time:** 5–15 minutes on a typical desktop with a
+broadband connection (dominated by conda/mamba dependency resolution and
+the GDAL/GEOS/PROJ system libraries); not separately timed on a clean
+machine, so treat this as an estimate rather than a benchmark.
+
 Google Earth Engine access requires a one-time interactive authentication
 (`python -c "import ee; ee.Authenticate(auth_mode='notebook')"`) before
-`satellite_download.py` or `render.py` can run.
+`satellite_download.py` or `render.py` can run. This pipeline has no
+offline demo: every stage after sampling depends on Earth Engine imagery
+download, so there is no small bundled dataset that reproduces an
+end-to-end run without network access and a GEE project. `data/example/`
+bundles a handful of real rendered images and one annotation pair solely
+to illustrate the output format (see `data/example/README.md`).
 
 ## Usage
 
@@ -104,5 +126,6 @@ africa_morphology_imagery/
 
 ## License
 
-No LICENSE file is included. The source project this was extracted from
-does not carry one either, so none is asserted here.
+Released under the [MIT License](../LICENSE) (see the repository root).
+This does not extend to research data or imagery, which is described
+separately below.

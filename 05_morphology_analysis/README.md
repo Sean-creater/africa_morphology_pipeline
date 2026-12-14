@@ -36,6 +36,24 @@ individual cities.
 `03_urban_hierarchy/`'s population-size tiers. See each module's README
 for the exact file-level dependencies.
 
+## System requirements
+
+- **Tested on:** Ubuntu 24.04 LTS (kernel 6.8), x86_64.
+- **Python:** 3.10 (pinned in `environment.yml`); verified against Python
+  3.10.19 with `statsmodels==0.14.6`, `pandas==2.3.3`, `numpy==2.2.5`,
+  `scipy==1.15.3`. Other modules in this pipeline use their own,
+  independently versioned environments — see each module's
+  `environment.yml`; versions are not forced to match across modules.
+- **Hardware:** no GPU required for this module (regression, clustering,
+  and figure generation only; CPU-only). 16 GB RAM is sufficient for the
+  full continent-scale run (~7,800 cities, ~1,000,000 grid cells); the
+  `reproduction_data/` demo (below) runs comfortably on 4 GB RAM. Disk:
+  under 1 GB for inputs/outputs at this stage (the upstream embedding
+  table and per-city SHP grids, described below, are larger and live
+  outside this directory).
+- GPU, if present, is only relevant to `../04_morphology_embedding/`
+  (image-based training stages), not to this module.
+
 ## Installation
 
 ```bash
@@ -51,6 +69,38 @@ has prebuilt wheels for those packages.
 Some steps additionally require a Google Earth Engine project, for the
 satellite-imagery rendering in `01_typology_construction/k_selection/`
 (see `../03_morphology_imagery/`, which this step also depends on).
+
+**Estimated install time:** 5–15 minutes on a typical desktop with a
+broadband connection (dominated by conda/mamba dependency resolution and
+the GDAL/GEOS/PROJ system libraries); not separately timed on a clean
+machine, so treat this as an estimate rather than a benchmark.
+
+## Demo
+
+[`reproduction_data/`](reproduction_data/) bundles the small output
+tables behind Supplementary Table S3, Supplementary Table S4, and the
+Fig. 4c core/periphery regression — a few hundred KB in total, no
+upstream data required. To check those numbers against the manuscript
+without running the full pipeline:
+
+```bash
+python -c "
+import pandas as pd
+print(pd.read_csv('reproduction_data/scaling_regression.csv'))   # Table S3
+print(pd.read_csv('reproduction_data/country_slopes.csv'))       # Table S4
+print(pd.read_csv('reproduction_data/core_outer_divergence_regression.csv'))  # Fig. 4c
+"
+```
+
+**Estimated run time:** a few seconds (reads three small CSVs; no
+fitting involved) — not separately benchmarked. See
+[`reproduction_data/README.md`](reproduction_data/README.md) for what
+each file contains and which script produced it. Re-running
+`03_urban_hierarchy/06_scaling_regression.py`,
+`03_urban_hierarchy/03_country_slopes.py`, and
+`04_center_periphery/extended/29_core_outer_divergence_mechanism.py`
+against the full upstream data (see "Data requirements" below)
+reproduces these same files from scratch.
 
 ## Data requirements
 
@@ -85,6 +135,6 @@ analysis and construction details.
 
 ## License
 
-No license file was found in the source project this repository was
-derived from. Until a license is chosen, all rights are reserved by
-default; add a `LICENSE` file before distributing this code publicly.
+Released under the [MIT License](../LICENSE) (see the repository root).
+This does not extend to research data, including the small result
+tables bundled in `reproduction_data/`.
