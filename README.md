@@ -35,8 +35,13 @@ Modules read from each other's outputs using relative paths with
 environment-variable overrides (e.g. `AFRICA_SHP_CLEANED_ROOT`,
 `AFRICA_EMBEDDINGS_PATH`), assuming this repository's standard layout.
 The one exception is the continent-scale embedding table
-(`africa_embeddings.npz`), which is not produced by any script and
-must be downloaded from `04_morphology_embedding/`'s release assets.
+(`africa_embeddings.npz`): `04_morphology_embedding/`'s per-city
+extraction scripts (`methods/m6_triplet_distillation/extract_full_africa.py`)
+produce one `.npz` file per city, not this single merged table; the
+script that concatenates them into the continent-wide file is not
+included in this repository. The merged file itself is a real output of
+that extraction. It will be made publicly available upon publication —
+see the manuscript's Data availability statement.
 
 See the manuscript's Methods and Supplementary Information for the
 full analysis and construction details.
